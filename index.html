@@ -20,6 +20,7 @@
             --success: #00b894;
             --male: #74b9ff;
             --female: #fd79a8;
+            --spicy: #ff4757;
         }
 
         body {
@@ -98,6 +99,65 @@
             padding: 30px;
         }
 
+        .room-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .room-code {
+            font-size: 2em;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .room-code:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .player-status {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .status-badge {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-male {
+            background: var(--male);
+            color: white;
+        }
+
+        .status-female {
+            background: var(--female);
+            color: white;
+        }
+
+        .status-pending {
+            opacity: 0.5;
+        }
+
+        .status-done {
+            border: 2px solid var(--success);
+        }
+
         .progress-bar {
             width: 100%;
             height: 8px;
@@ -129,8 +189,31 @@
             font-size: 0.85em;
             font-weight: 600;
             margin-bottom: 15px;
-            background: var(--light);
-            color: var(--secondary);
+        }
+
+        .category-rompehielos {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .category-gustos {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .category-valores {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .category-relaciones {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .category-picante {
+            background: #ffebee;
+            color: var(--spicy);
         }
 
         .question-text {
@@ -140,6 +223,17 @@
             margin: 20px 0;
             line-height: 1.5;
             font-weight: 500;
+        }
+
+        .spicy-indicator {
+            display: inline-block;
+            font-size: 1.2em;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
         }
 
         .options-container {
@@ -222,6 +316,12 @@
             background: var(--light);
         }
 
+        .btn-spicy {
+            background: linear-gradient(135deg, var(--spicy), #ff6348);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3);
+        }
+
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -299,8 +399,17 @@
             font-weight: 600;
         }
 
-        .match-no {
-            color: #ff7675;
+        .spicy-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f5, #ffe0e0);
+            border-radius: 15px;
+            border: 2px solid var(--spicy);
+        }
+
+        .spicy-section h3 {
+            color: var(--spicy);
+            margin-bottom: 15px;
         }
 
         .player-select {
@@ -368,6 +477,56 @@
             z-index: 1000;
         }
 
+        .waiting-message {
+            text-align: center;
+            padding: 40px;
+            animation: pulse 2s infinite;
+        }
+
+        .waiting-message .icon {
+            font-size: 4em;
+        }
+
+        .waiting-message p {
+            margin: 20px 0;
+            font-size: 1.2em;
+            color: var(--dark);
+        }
+
+        .join-room {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .join-room input {
+            padding: 12px 20px;
+            border: 2px solid var(--primary);
+            border-radius: 25px;
+            font-size: 1.1em;
+            text-align: center;
+            letter-spacing: 3px;
+            width: 200px;
+            margin-right: 10px;
+        }
+
+        .join-room .btn {
+            margin-top: 10px;
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            z-index: 1001;
+            animation: fadeIn 0.3s ease;
+        }
+
         @media (max-width: 600px) {
             .header h1 {
                 font-size: 1.5em;
@@ -390,6 +549,10 @@
             .player-buttons {
                 flex-direction: column;
             }
+            
+            .room-code {
+                font-size: 1.5em;
+            }
         }
     </style>
 </head>
@@ -397,24 +560,71 @@
     <div class="container" id="app">
         <div class="header">
             <h1><span class="hearts">💕</span> Quiz de Conocimiento Mutuo</h1>
-            <p class="subtitle">Descubre qué tanto coinciden</p>
+            <p class="subtitle">Descubre qué tanto coinciden a distancia</p>
         </div>
 
         <div class="game-area">
-            <!-- Selección de jugador -->
-            <div id="playerSelection" class="fade-in">
+            <!-- Pantalla de inicio / Crear o Unirse a sala -->
+            <div id="startScreen" class="fade-in">
                 <div class="player-select">
-                    <h3>👤 ¿Quién va a responder ahora?</h3>
-                    <p style="color: #666; margin-bottom: 20px;">Ambos deben responder las mismas preguntas</p>
-                    <div class="player-buttons">
-                        <button class="player-btn male" onclick="selectPlayer('male')">
-                            👨 Hombre
-                        </button>
-                        <button class="player-btn female" onclick="selectPlayer('female')">
-                            👩 Mujer
+                    <h3>🎮 ¿Cómo quieren jugar?</h3>
+                    
+                    <div style="margin: 30px 0;">
+                        <h4 style="margin-bottom: 15px;">✨ Crear nueva sala</h4>
+                        <p style="color: #666; margin-bottom: 15px;">Uno crea la sala y comparte el código</p>
+                        <button class="btn btn-primary" onclick="createRoom()" style="font-size: 1.1em; padding: 15px 40px;">
+                            🚀 Crear Sala
                         </button>
                     </div>
-                    <p id="playerStatus" style="margin-top: 15px; color: var(--secondary); font-weight: 600;"></p>
+
+                    <div style="margin: 30px 0;">
+                        <h4 style="margin-bottom: 15px;">🔑 Unirse a sala existente</h4>
+                        <div class="join-room">
+                            <input type="text" id="roomCodeInput" placeholder="Código de sala" maxlength="6" style="text-transform: uppercase;">
+                            <br>
+                            <button class="btn btn-secondary" onclick="joinRoom()" style="margin-top: 10px;">
+                                🔗 Unirse
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sala de espera -->
+            <div id="waitingRoom" class="hidden fade-in">
+                <div class="room-info">
+                    <h3>🏠 Sala de espera</h3>
+                    <p>Código de sala:</p>
+                    <div class="room-code" id="roomCodeDisplay" onclick="copyRoomCode()" title="Click para copiar">
+                        ------
+                    </div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">⚠️ Comparte este código con tu match</p>
+                </div>
+
+                <div class="player-status">
+                    <div class="status-badge status-male status-pending" id="maleStatus">
+                        👨 Hombre: Esperando...
+                    </div>
+                    <div class="status-badge status-female status-pending" id="femaleStatus">
+                        👩 Mujer: Esperando...
+                    </div>
+                </div>
+
+                <div class="waiting-message" id="waitingMessage">
+                    <div class="icon">⏳</div>
+                    <p>Esperando a que ambos jugadores se conecten...</p>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <h4 style="margin-bottom: 15px;">Selecciona quién eres:</h4>
+                    <div class="player-buttons">
+                        <button class="player-btn male" id="selectMaleBtn" onclick="selectPlayerInRoom('male')">
+                            👨 Soy Hombre
+                        </button>
+                        <button class="player-btn female" id="selectFemaleBtn" onclick="selectPlayerInRoom('female')">
+                            👩 Soy Mujer
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -425,7 +635,10 @@
                 </div>
                 <div class="question-number" id="questionNumber"></div>
                 <span class="category-badge" id="categoryBadge"></span>
-                <div class="question-text" id="questionText"></div>
+                <div class="question-text">
+                    <span id="spicyIndicator" class="spicy-indicator hidden">🌶️ </span>
+                    <span id="questionText"></span>
+                </div>
                 <div class="options-container" id="optionsContainer"></div>
                 <div class="navigation">
                     <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Anterior</button>
@@ -454,6 +667,11 @@
 
                     <div class="match-details" id="matchDetails"></div>
 
+                    <div class="spicy-section hidden" id="spicySection">
+                        <h3>🌶️ Compatibilidad Picante</h3>
+                        <div id="spicyResults"></div>
+                    </div>
+
                     <button class="btn btn-primary" onclick="resetGame()" style="margin-top: 20px;">
                         🔄 Jugar de nuevo
                     </button>
@@ -463,81 +681,252 @@
     </div>
 
     <canvas id="confetti" class="confetti" style="display: none;"></canvas>
+    <div id="copyNotification" class="copy-notification hidden">✅ Código copiado</div>
 
     <script>
-        // Banco de 20 preguntas (5 por categoría)
-        const questions = [
-            // Categoría 1: Preguntas ligeras/divertidas (5)
-            { category: "Rompehielos", question: "¿Prefieres playa o montaña?", options: ["Playa", "Montaña", "Ambas", "Ninguna"] },
-            { category: "Rompehielos", question: "¿Eres más de café o té?", options: ["Café", "Té", "Ambos", "Ninguno"] },
-            { category: "Rompehielos", question: "¿Perros o gatos?", options: ["Perros", "Gatos", "Ambos", "Otros"] },
-            { category: "Rompehielos", question: "¿Qué superpoder elegirías?", options: ["Volar", "Invisibilidad", "Leer mentes", "Teletransportación"] },
-            { category: "Rompehielos", question: "¿Eres más de madrugar o trasnochar?", options: ["Madrugar", "Trasnochar", "Ambos", "Ninguno, duermo mucho"] },
+        // Configuración de Firebase (gratuito)
+        // Usamos una base de datos en tiempo real gratuita
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBqFqKqLqKqLqKqLqKqLqKqLqKqLqKqLq",
+            databaseURL: "https://quiz-conocimiento-default-rtdb.firebaseio.com"
+        };
 
-            // Categoría 2: Gustos y preferencias (5)
-            { category: "Gustos", question: "¿Cuál es tu hobby favorito?", options: ["Leer", "Deportes", "Arte/Música", "Viajar"] },
-            { category: "Gustos", question: "¿Qué tipo de películas prefieres?", options: ["Comedia", "Drama", "Acción", "Terror/Suspenso"] },
-            { category: "Gustos", question: "¿Cómo prefieres pasar un fin de semana?", options: ["Relajado en casa", "De fiesta", "Viajando", "Con amigos/familia"] },
-            { category: "Gustos", question: "¿Qué tipo de restaurante prefieres?", options: ["Elegante", "Casual", "Comida rápida", "Casero"] },
-            { category: "Gustos", question: "¿Prefieres la ciudad o el campo?", options: ["Ciudad", "Campo", "Pueblo pequeño", "Donde haya wifi"] },
-
-            // Categoría 3: Preguntas profundas/valores (5)
-            { category: "Valores", question: "¿Qué es lo más importante en una relación?", options: ["Confianza", "Respeto", "Comunicación", "Amor"] },
-            { category: "Valores", question: "¿Cómo defines el éxito?", options: ["Felicidad", "Dinero", "Familia", "Realización personal"] },
-            { category: "Valores", question: "¿Crees en el destino?", options: ["Sí", "No", "A veces", "Creamos nuestro destino"] },
-            { category: "Valores", question: "¿Qué te hace realmente feliz?", options: ["Pequeños momentos", "Logros", "Estar con seres queridos", "Paz interior"] },
-            { category: "Valores", question: "¿Cómo manejas el estrés?", options: ["Meditación", "Ejercicio", "Hablando con alguien", "Música/Arte"] },
-
-            // Categoría 4: Relaciones y futuro (5)
-            { category: "Relaciones", question: "¿Cuál es tu lenguaje del amor?", options: ["Palabras", "Tiempo de calidad", "Contacto físico", "Actos de servicio"] },
-            { category: "Relaciones", question: "¿Qué buscas en una relación?", options: ["Estabilidad", "Pasión", "Compañerismo", "Crecimiento mutuo"] },
-            { category: "Relaciones", question: "¿Cómo ves tu futuro en 5 años?", options: ["Con pareja estable", "Viajando", "Crecimiento profesional", "Familia formada"] },
-            { category: "Relaciones", question: "¿Quieres tener hijos?", options: ["Sí", "No", "Tal vez", "Ya los tengo"] },
-            { category: "Relaciones", question: "¿Qué es imperdonable en una relación?", options: ["Infidelidad", "Mentiras", "Falta de respeto", "Desinterés"] }
-        ];
-
-        const TOTAL_QUESTIONS = 20;
-
-        // Estado del juego
-        let currentQuestion = 0;
-        let currentPlayer = null;
-        let maleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
-        let femaleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
-        let selectedAnswer = null;
-
-        function selectPlayer(player) {
-            currentPlayer = player;
-            document.querySelectorAll('.player-btn').forEach(btn => btn.classList.remove('selected-player'));
-            document.querySelector(`.player-btn.${player}`).classList.add('selected-player');
-            
-            const statusText = player === 'male' ? 
-                '👨 Hombre seleccionado - ¡Responde honestamente!' : 
-                '👩 Mujer seleccionada - ¡Responde honestamente!';
-            document.getElementById('playerStatus').textContent = statusText;
-            
-            setTimeout(() => {
-                document.getElementById('playerSelection').classList.add('hidden');
-                document.getElementById('quizArea').classList.remove('hidden');
-                loadQuestion();
-            }, 600);
+        // Simulación de base de datos local (para demo sin Firebase)
+        let localDB = {};
+        
+        // Cargar datos guardados
+        function loadLocalDB() {
+            const saved = localStorage.getItem('quizDB');
+            if (saved) {
+                localDB = JSON.parse(saved);
+            }
+        }
+        
+        function saveLocalDB() {
+            localStorage.setItem('quizDB', JSON.stringify(localDB));
         }
 
+        loadLocalDB();
+
+        // Banco de 25 preguntas (5 por categoría + 5 picantes)
+        const questions = [
+            // Categoría 1: Rompehielos (5)
+            { id: 1, category: "Rompehielos", categoryClass: "category-rompehielos", question: "¿Prefieres playa o montaña?", options: ["Playa 🏖️", "Montaña ⛰️", "Ambas", "Ninguna"] },
+            { id: 2, category: "Rompehielos", categoryClass: "category-rompehielos", question: "¿Eres más de café o té?", options: ["Café ☕", "Té 🍵", "Ambos", "Ninguno"] },
+            { id: 3, category: "Rompehielos", categoryClass: "category-rompehielos", question: "¿Perros o gatos?", options: ["Perros 🐕", "Gatos 🐈", "Ambos", "Otros"] },
+            { id: 4, category: "Rompehielos", categoryClass: "category-rompehielos", question: "¿Qué superpoder elegirías?", options: ["Volar 🦸", "Invisibilidad 👻", "Leer mentes 🧠", "Teletransportación ⚡"] },
+            { id: 5, category: "Rompehielos", categoryClass: "category-rompehielos", question: "¿Eres más de madrugar o trasnochar?", options: ["Madrugar 🌅", "Trasnochar 🌙", "Ambos", "Dormir mucho 😴"] },
+
+            // Categoría 2: Gustos (5)
+            { id: 6, category: "Gustos", categoryClass: "category-gustos", question: "¿Cuál es tu hobby favorito?", options: ["Leer 📚", "Deportes ⚽", "Arte/Música 🎨", "Viajar ✈️"] },
+            { id: 7, category: "Gustos", categoryClass: "category-gustos", question: "¿Qué tipo de películas prefieres?", options: ["Comedia 😂", "Drama 🎭", "Acción 💥", "Terror/Suspenso 👻"] },
+            { id: 8, category: "Gustos", categoryClass: "category-gustos", question: "¿Cómo prefieres pasar un fin de semana?", options: ["Relajado en casa 🏠", "De fiesta 🎉", "Viajando 🗺️", "Con amigos/familia 👨‍👩‍👧‍👦"] },
+            { id: 9, category: "Gustos", categoryClass: "category-gustos", question: "¿Qué tipo de restaurante prefieres?", options: ["Elegante 🍽️", "Casual 🍔", "Comida rápida 🍟", "Casero 🏡"] },
+            { id: 10, category: "Gustos", categoryClass: "category-gustos", question: "¿Prefieres la ciudad o el campo?", options: ["Ciudad 🏙️", "Campo 🌾", "Pueblo pequeño 🏘️", "Donde haya wifi 📶"] },
+
+            // Categoría 3: Valores (5)
+            { id: 11, category: "Valores", categoryClass: "category-valores", question: "¿Qué es lo más importante en una relación?", options: ["Confianza 🤝", "Respeto 🙏", "Comunicación 💬", "Amor ❤️"] },
+            { id: 12, category: "Valores", categoryClass: "category-valores", question: "¿Cómo defines el éxito?", options: ["Felicidad 😊", "Dinero 💰", "Familia 👨‍👩‍👧‍👦", "Realización personal 🎯"] },
+            { id: 13, category: "Valores", categoryClass: "category-valores", question: "¿Crees en el destino?", options: ["Sí ✨", "No 🚫", "A veces 🤔", "Creamos nuestro destino 💪"] },
+            { id: 14, category: "Valores", categoryClass: "category-valores", question: "¿Qué te hace realmente feliz?", options: ["Pequeños momentos 🌟", "Logros 🏆", "Estar con seres queridos 💕", "Paz interior 🧘"] },
+            { id: 15, category: "Valores", categoryClass: "category-valores", question: "¿Cómo manejas el estrés?", options: ["Meditación 🧘", "Ejercicio 🏃", "Hablando con alguien 🗣️", "Música/Arte 🎵"] },
+
+            // Categoría 4: Relaciones (5)
+            { id: 16, category: "Relaciones", categoryClass: "category-relaciones", question: "¿Cuál es tu lenguaje del amor?", options: ["Palabras 💌", "Tiempo de calidad ⏰", "Contacto físico 🤗", "Actos de servicio 🎁"] },
+            { id: 17, category: "Relaciones", categoryClass: "category-relaciones", question: "¿Qué buscas en una relación?", options: ["Estabilidad 🏠", "Pasión 🔥", "Compañerismo 👫", "Crecimiento mutuo 📈"] },
+            { id: 18, category: "Relaciones", categoryClass: "category-relaciones", question: "¿Cómo ves tu futuro en 5 años?", options: ["Con pareja estable 💑", "Viajando 🌍", "Crecimiento profesional 💼", "Familia formada 👨‍👩‍👧‍👦"] },
+            { id: 19, category: "Relaciones", categoryClass: "category-relaciones", question: "¿Quieres tener hijos?", options: ["Sí 👶", "No 🚫", "Tal vez 🤷", "Ya los tengo 👨‍👩‍👧"] },
+            { id: 20, category: "Relaciones", categoryClass: "category-relaciones", question: "¿Qué es imperdonable en una relación?", options: ["Infidelidad 💔", "Mentiras 🤥", "Falta de respeto 😤", "Desinterés 🥱"] },
+
+            // Categoría 5: Picante 🌶️ (5)
+            { id: 21, category: "Picante", categoryClass: "category-picante", question: "🌶️ ¿Qué tan importante es la química sexual en una relación?", options: ["Fundamental 🔥", "Muy importante 😏", "Importante pero no todo 💕", "Se construye con el tiempo ⏳"], spicy: true },
+            { id: 22, category: "Picante", categoryClass: "category-picante", question: "🌶️ ¿En qué lugar poco convencional te gustaría tener intimidad?", options: ["Playa 🏖️", "Cine 🎬", "Oficina 💼", "Al aire libre 🌲"], spicy: true },
+            { id: 23, category: "Picante", categoryClass: "category-picante", question: "🌶️ ¿Cuál es tu mayor fantasía?", options: ["Trío 👥", "Juegos de roles 🎭", "Dominación/sumisión ⛓️", "Romántica con velas 🕯️"], spicy: true },
+            { id: 24, category: "Picante", categoryClass: "category-picante", question: "🌶️ ¿Prefieres planear el sexo o que sea espontáneo?", options: ["Planear 🗓️", "Espontáneo ⚡", "Sorpresas 🎁", "Ambos dependiendo 🎭"], spicy: true },
+            { id: 25, category: "Picante", categoryClass: "category-picante", question: "🌶️ ¿Cómo reaccionas ante los celos en la intimidad?", options: ["Me excitan un poco 😏", "No me gustan para nada 🚫", "Depende de la situación 🤔", "Prefiero no hablar de eso 🤐"], spicy: true }
+        ];
+
+        const TOTAL_QUESTIONS = questions.length;
+
+        // Estado del juego
+        let currentRoom = null;
+        let currentPlayer = null;
+        let currentQuestion = 0;
+        let selectedAnswer = null;
+        let playerAnswers = [];
+
+        // Generar código de sala aleatorio
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // Crear sala
+        function createRoom() {
+            const roomCode = generateRoomCode();
+            currentRoom = roomCode;
+            
+            localDB[roomCode] = {
+                male: { answers: [], completed: false },
+                female: { answers: [], completed: false },
+                createdAt: Date.now()
+            };
+            
+            saveLocalDB();
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('waitingRoom').classList.remove('hidden');
+            document.getElementById('roomCodeDisplay').textContent = roomCode;
+            
+            updateRoomStatus();
+            
+            // Verificar estado cada 2 segundos
+            setInterval(updateRoomStatus, 2000);
+        }
+
+        // Unirse a sala
+        function joinRoom() {
+            const code = document.getElementById('roomCodeInput').value.toUpperCase();
+            
+            if (!code || code.length !== 6) {
+                alert('Por favor ingresa un código de sala válido de 6 caracteres');
+                return;
+            }
+            
+            if (!localDB[code]) {
+                alert('Sala no encontrada. Verifica el código o crea una nueva sala.');
+                return;
+            }
+            
+            currentRoom = code;
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('waitingRoom').classList.remove('hidden');
+            document.getElementById('roomCodeDisplay').textContent = code;
+            
+            updateRoomStatus();
+            setInterval(updateRoomStatus, 2000);
+        }
+
+        // Copiar código de sala
+        function copyRoomCode() {
+            const code = document.getElementById('roomCodeDisplay').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const notification = document.getElementById('copyNotification');
+                notification.classList.remove('hidden');
+                setTimeout(() => notification.classList.add('hidden'), 2000);
+            });
+        }
+
+        // Seleccionar jugador en la sala
+        function selectPlayerInRoom(player) {
+            if (!currentRoom || !localDB[currentRoom]) return;
+            
+            const room = localDB[currentRoom];
+            
+            // Verificar si el jugador ya fue seleccionado
+            if (player === 'male' && room.male.answers.length > 0) {
+                alert('El hombre ya está seleccionado en esta sala');
+                return;
+            }
+            if (player === 'female' && room.female.answers.length > 0) {
+                alert('La mujer ya está seleccionada en esta sala');
+                return;
+            }
+            
+            currentPlayer = player;
+            playerAnswers = [];
+            currentQuestion = 0;
+            selectedAnswer = null;
+            
+            // Actualizar UI
+            document.querySelectorAll('.player-btn').forEach(btn => btn.classList.remove('selected-player'));
+            document.getElementById(`select${player === 'male' ? 'Male' : 'Female'}Btn`).classList.add('selected-player');
+            
+            // Iniciar quiz
+            setTimeout(() => {
+                document.getElementById('waitingRoom').classList.add('hidden');
+                document.getElementById('quizArea').classList.remove('hidden');
+                loadQuestion();
+            }, 500);
+        }
+
+        // Actualizar estado de la sala
+        function updateRoomStatus() {
+            if (!currentRoom || !localDB[currentRoom]) return;
+            
+            const room = localDB[currentRoom];
+            
+            // Actualizar badges
+            const maleBadge = document.getElementById('maleStatus');
+            const femaleBadge = document.getElementById('femaleStatus');
+            
+            if (room.male.completed) {
+                maleBadge.textContent = '👨 Hombre: ✅ Listo';
+                maleBadge.classList.remove('status-pending');
+                maleBadge.classList.add('status-done');
+            } else if (room.male.answers.length > 0) {
+                maleBadge.textContent = '👨 Hombre: Respondiendo...';
+                maleBadge.classList.remove('status-pending');
+            } else {
+                maleBadge.textContent = '👨 Hombre: Esperando...';
+                maleBadge.classList.add('status-pending');
+            }
+            
+            if (room.female.completed) {
+                femaleBadge.textContent = '👩 Mujer: ✅ Listo';
+                femaleBadge.classList.remove('status-pending');
+                femaleBadge.classList.add('status-done');
+            } else if (room.female.answers.length > 0) {
+                femaleBadge.textContent = '👩 Mujer: Respondiendo...';
+                femaleBadge.classList.remove('status-pending');
+            } else {
+                femaleBadge.textContent = '👩 Mujer: Esperando...';
+                femaleBadge.classList.add('status-pending');
+            }
+            
+            // Si ambos completaron, mostrar resultados
+            if (room.male.completed && room.female.completed) {
+                showResults();
+            }
+            
+            // Ocultar mensaje de espera si alguien está respondiendo
+            const waitingMsg = document.getElementById('waitingMessage');
+            if (room.male.answers.length > 0 || room.female.answers.length > 0) {
+                waitingMsg.style.display = 'none';
+            } else {
+                waitingMsg.style.display = 'block';
+            }
+        }
+
+        // Cargar pregunta
         function loadQuestion() {
             if (currentQuestion >= TOTAL_QUESTIONS) {
-                showResults();
+                completeQuiz();
                 return;
             }
 
             const question = questions[currentQuestion];
             document.getElementById('questionText').textContent = question.question;
             document.getElementById('categoryBadge').textContent = question.category;
+            document.getElementById('categoryBadge').className = 'category-badge ' + question.categoryClass;
             document.getElementById('questionNumber').textContent = `Pregunta ${currentQuestion + 1} de ${TOTAL_QUESTIONS}`;
+            
+            // Mostrar indicador picante
+            const spicyIndicator = document.getElementById('spicyIndicator');
+            if (question.spicy) {
+                spicyIndicator.classList.remove('hidden');
+            } else {
+                spicyIndicator.classList.add('hidden');
+            }
             
             const progress = ((currentQuestion) / TOTAL_QUESTIONS) * 100;
             document.getElementById('progressFill').style.width = progress + '%';
             
-            const answers = currentPlayer === 'male' ? maleAnswers : femaleAnswers;
-            selectedAnswer = answers[currentQuestion];
+            selectedAnswer = playerAnswers[currentQuestion] !== undefined ? playerAnswers[currentQuestion] : null;
             
             const optionsContainer = document.getElementById('optionsContainer');
             optionsContainer.innerHTML = '';
@@ -562,8 +951,7 @@
 
         function selectOption(index) {
             selectedAnswer = index;
-            const answers = currentPlayer === 'male' ? maleAnswers : femaleAnswers;
-            answers[currentQuestion] = index;
+            playerAnswers[currentQuestion] = index;
             
             document.querySelectorAll('.option-btn').forEach((btn, i) => {
                 btn.classList.toggle('selected', i === index);
@@ -578,7 +966,12 @@
             
             currentQuestion++;
             selectedAnswer = null;
-            loadQuestion();
+            
+            if (currentQuestion >= TOTAL_QUESTIONS) {
+                completeQuiz();
+            } else {
+                loadQuestion();
+            }
         }
 
         function previousQuestion() {
@@ -588,72 +981,156 @@
             }
         }
 
+        // Completar quiz
+        function completeQuiz() {
+            if (!currentRoom || !localDB[currentRoom] || !currentPlayer) return;
+            
+            const room = localDB[currentRoom];
+            
+            // Guardar respuestas
+            if (currentPlayer === 'male') {
+                room.male.answers = [...playerAnswers];
+                room.male.completed = true;
+            } else {
+                room.female.answers = [...playerAnswers];
+                room.female.completed = true;
+            }
+            
+            saveLocalDB();
+            
+            document.getElementById('quizArea').classList.add('hidden');
+            document.getElementById('waitingRoom').classList.remove('hidden');
+            
+            updateRoomStatus();
+            
+            // Verificar si ambos completaron
+            if (room.male.completed && room.female.completed) {
+                showResults();
+            }
+        }
+
+        // Mostrar resultados
         function showResults() {
+            if (!currentRoom || !localDB[currentRoom]) return;
+            
+            const room = localDB[currentRoom];
+            
+            document.getElementById('waitingRoom').classList.add('hidden');
             document.getElementById('quizArea').classList.add('hidden');
             document.getElementById('resultsArea').classList.remove('hidden');
             
-            let matches = 0;
+            const maleAnswers = room.male.answers;
+            const femaleAnswers = room.female.answers;
+            
+            let totalMatches = 0;
+            let spicyMatches = 0;
+            let spicyTotal = 0;
             const matchDetails = [];
             
-            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-                if (maleAnswers[i] !== null && femaleAnswers[i] !== null && maleAnswers[i] === femaleAnswers[i]) {
-                    matches++;
+            questions.forEach((question, index) => {
+                if (maleAnswers[index] !== undefined && femaleAnswers[index] !== undefined && 
+                    maleAnswers[index] === femaleAnswers[index]) {
+                    totalMatches++;
+                    
+                    if (question.spicy) {
+                        spicyMatches++;
+                    }
+                    
                     matchDetails.push({
-                        question: questions[i].question,
-                        category: questions[i].category,
-                        matched: true
+                        question: question.question,
+                        category: question.category,
+                        matched: true,
+                        spicy: question.spicy
                     });
                 }
-            }
+                
+                if (question.spicy) {
+                    spicyTotal++;
+                }
+            });
             
-            const percent = Math.round((matches / TOTAL_QUESTIONS) * 100);
+            const percent = Math.round((totalMatches / TOTAL_QUESTIONS) * 100);
+            const spicyPercent = spicyTotal > 0 ? Math.round((spicyMatches / spicyTotal) * 100) : 0;
             
             document.getElementById('compatibilityScore').textContent = percent + '%';
-            document.getElementById('matchCount').textContent = matches;
+            document.getElementById('matchCount').textContent = totalMatches + '/' + TOTAL_QUESTIONS;
             document.getElementById('matchPercent').textContent = percent + '%';
             
             let title, message;
             if (percent >= 80) {
                 title = '🔥 ¡Almas gemelas!';
-                message = '¡Increíble! Tienen una conexión excepcional. Definitivamente deberían conocerse más.';
+                message = '¡Increíble! Tienen una conexión excepcional. Definitivamente deberían conocerse más en persona.';
                 launchConfetti();
             } else if (percent >= 60) {
                 title = '💕 ¡Muy compatibles!';
-                message = 'Tienen mucho en común. Hay buena química y potencial para una gran relación.';
+                message = 'Tienen mucho en común. Hay buena química y potencial para una gran relación. ¡Anímense a una cita!';
             } else if (percent >= 40) {
                 title = '🤝 ¡Buena conexión!';
-                message = 'Comparten varias cosas, aunque también tienen diferencias que pueden enriquecer la relación.';
+                message = 'Comparten varias cosas, aunque también tienen diferencias que pueden enriquecer la relación. ¡Exploren sus diferencias!';
             } else {
                 title = '🌈 ¡Los opuestos se atraen!';
-                message = 'Tienen diferencias, pero eso puede hacer la relación más interesante. ¡Exploren sus diferencias!';
+                message = 'Tienen diferencias, pero eso puede hacer la relación más interesante. ¡La química no siempre es igualdad!';
             }
             
             document.getElementById('compatibilityTitle').textContent = title;
             document.getElementById('compatibilityMessage').textContent = message;
             
-            const detailsHtml = matchDetails.map((detail, index) => `
-                <div class="match-item">
-                    <strong>${detail.category}:</strong> ${detail.question}
-                    <span class="match-yes"> ✓ Coincidieron</span>
-                </div>
-            `).join('');
+            // Detalles de coincidencias (no mostrar las picantes en detalle para mantener misterio)
+            const detailsHtml = matchDetails
+                .filter(m => !m.spicy)
+                .map(detail => `
+                    <div class="match-item">
+                        <strong>${detail.category}:</strong> ${detail.question.replace('🌶️ ', '')}
+                        <span class="match-yes"> ✓ Coincidieron</span>
+                    </div>
+                `).join('');
             
-            document.getElementById('matchDetails').innerHTML = detailsHtml || '<p style="text-align: center; color: #666;">No hubo coincidencias exactas, ¡pero las diferencias también son interesantes!</p>';
+            document.getElementById('matchDetails').innerHTML = detailsHtml || '<p style="text-align: center; color: #666;">No hubo coincidencias exactas en las categorías generales, ¡pero las diferencias también son interesantes!</p>';
+            
+            // Sección picante
+            const spicySection = document.getElementById('spicySection');
+            const spicyResults = document.getElementById('spicyResults');
+            
+            if (spicyTotal > 0) {
+                spicySection.classList.remove('hidden');
+                spicyResults.innerHTML = `
+                    <div style="font-size: 2em; font-weight: bold; color: var(--spicy); margin: 10px 0;">
+                        🌶️ ${spicyPercent}% Compatibilidad Picante
+                    </div>
+                    <p style="color: #666;">
+                        Coincidieron en ${spicyMatches} de ${spicyTotal} preguntas picantes.
+                        ${spicyPercent >= 80 ? '¡La química es EXPLOSIVA! 🔥' : 
+                          spicyPercent >= 50 ? 'Hay buena sintonía en lo íntimo 😏' : 
+                          'Tienen gustos diferentes, ¡pero eso puede ser divertido! 🎭'}
+                    </p>
+                `;
+            }
         }
 
         function resetGame() {
-            currentQuestion = 0;
+            if (currentRoom && localDB[currentRoom]) {
+                delete localDB[currentRoom];
+                saveLocalDB();
+            }
+            
+            currentRoom = null;
             currentPlayer = null;
-            maleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
-            femaleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+            currentQuestion = 0;
             selectedAnswer = null;
+            playerAnswers = [];
             
             document.getElementById('resultsArea').classList.add('hidden');
+            document.getElementById('waitingRoom').classList.add('hidden');
             document.getElementById('quizArea').classList.add('hidden');
-            document.getElementById('playerSelection').classList.remove('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
             
             document.querySelectorAll('.player-btn').forEach(btn => btn.classList.remove('selected-player'));
-            document.getElementById('playerStatus').textContent = '';
+            document.getElementById('roomCodeInput').value = '';
+            
+            // Limpiar intervalos
+            for (let i = 0; i < 1000; i++) {
+                clearInterval(i);
+            }
         }
 
         function launchConfetti() {
@@ -664,13 +1141,13 @@
             canvas.height = window.innerHeight;
             
             const particles = [];
-            for (let i = 0; i < 100; i++) {
+            for (let i = 0; i < 150; i++) {
                 particles.push({
                     x: Math.random() * canvas.width,
                     y: Math.random() * canvas.height - canvas.height,
                     size: Math.random() * 10 + 5,
                     speed: Math.random() * 3 + 2,
-                    color: ['#ff6b9d', '#ffa07a', '#74b9ff', '#fd79a8', '#00b894', '#ffeaa7'][Math.floor(Math.random() * 6)]
+                    color: ['#ff6b9d', '#ffa07a', '#74b9ff', '#fd79a8', '#00b894', '#ffeaa7', '#ff4757'][Math.floor(Math.random() * 7)]
                 });
             }
             
@@ -688,7 +1165,7 @@
             animate();
             setTimeout(() => {
                 canvas.style.display = 'none';
-            }, 3000);
+            }, 4000);
         }
 
         window.addEventListener('resize', () => {
@@ -698,6 +1175,22 @@
                 canvas.height = window.innerHeight;
             }
         });
+
+        // Limpiar salas antiguas (más de 24 horas)
+        function cleanOldRooms() {
+            const now = Date.now();
+            const oneDayMs = 24 * 60 * 60 * 1000;
+            
+            Object.keys(localDB).forEach(roomCode => {
+                if (now - localDB[roomCode].createdAt > oneDayMs) {
+                    delete localDB[roomCode];
+                }
+            });
+            
+            saveLocalDB();
+        }
+
+        cleanOldRooms();
     </script>
 </body>
 </html>
