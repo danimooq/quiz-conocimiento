@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Conocimiento Mutuo 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b9d;
+            --secondary: #c44569;
+            --accent: #ffa07a;
+            --light: #fff5f7;
+            --dark: #2d3436;
+            --success: #00b894;
+            --male: #74b9ff;
+            --female: #fd79a8;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 30%, #e1bee7 60%, #bbdefb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 25px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: headerGlow 3s infinite;
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: 2em;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            margin-top: 5px;
+        }
+
+        .hearts {
+            font-size: 1.5em;
+            animation: float 2s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-area {
+            padding: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .question-number {
+            text-align: center;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            background: var(--light);
+            color: var(--secondary);
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: var(--dark);
+            text-align: center;
+            margin: 20px 0;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: var(--light);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.2);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #fff5f7, #ffe0e6);
+            font-weight: 600;
+        }
+
+        .option-btn.selected::after {
+            content: '✓';
+            position: absolute;
+            right: 20px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .results-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .compatibility-score {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .compatibility-message {
+            font-size: 1.2em;
+            color: var(--dark);
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .match-details {
+            text-align: left;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 15px;
+        }
+
+        .match-item {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .match-item:last-child {
+            border-bottom: none;
+        }
+
+        .match-yes {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .match-no {
+            color: #ff7675;
+        }
+
+        .player-select {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .player-select h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .player-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .player-btn {
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .player-btn.male {
+            background: var(--male);
+            color: white;
+        }
+
+        .player-btn.female {
+            background: var(--female);
+            color: white;
+        }
+
+        .player-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .player-btn.selected-player {
+            border-color: var(--dark);
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .question-text {
+                font-size: 1.1em;
+            }
+            
+            .option-btn {
+                padding: 12px 15px;
+                font-size: 0.9em;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+            
+            .player-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="header">
+            <h1><span class="hearts">💕</span> Quiz de Conocimiento Mutuo</h1>
+            <p class="subtitle">Descubre qué tanto coinciden</p>
+        </div>
+
+        <div class="game-area">
+            <!-- Selección de jugador -->
+            <div id="playerSelection" class="fade-in">
+                <div class="player-select">
+                    <h3>👤 ¿Quién va a responder ahora?</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Ambos deben responder las mismas preguntas</p>
+                    <div class="player-buttons">
+                        <button class="player-btn male" onclick="selectPlayer('male')">
+                            👨 Hombre
+                        </button>
+                        <button class="player-btn female" onclick="selectPlayer('female')">
+                            👩 Mujer
+                        </button>
+                    </div>
+                    <p id="playerStatus" style="margin-top: 15px; color: var(--secondary); font-weight: 600;"></p>
+                </div>
+            </div>
+
+            <!-- Quiz -->
+            <div id="quizArea" class="hidden fade-in">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="question-number" id="questionNumber"></div>
+                <span class="category-badge" id="categoryBadge"></span>
+                <div class="question-text" id="questionText"></div>
+                <div class="options-container" id="optionsContainer"></div>
+                <div class="navigation">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Anterior</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div id="resultsArea" class="hidden fade-in">
+                <div class="results-container">
+                    <h2>🎉 ¡Resultados!</h2>
+                    <div class="compatibility-score" id="compatibilityScore">0%</div>
+                    <h3 id="compatibilityTitle"></h3>
+                    <div class="compatibility-message" id="compatibilityMessage"></div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>💡 Coincidencias</h4>
+                            <div class="stat-value" id="matchCount">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>🎯 Porcentaje</h4>
+                            <div class="stat-value" id="matchPercent">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="match-details" id="matchDetails"></div>
+
+                    <button class="btn btn-primary" onclick="resetGame()" style="margin-top: 20px;">
+                        🔄 Jugar de nuevo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confetti" class="confetti" style="display: none;"></canvas>
+
+    <script>
+        // Banco de 20 preguntas (5 por categoría)
+        const questions = [
+            // Categoría 1: Preguntas ligeras/divertidas (5)
+            { category: "Rompehielos", question: "¿Prefieres playa o montaña?", options: ["Playa", "Montaña", "Ambas", "Ninguna"] },
+            { category: "Rompehielos", question: "¿Eres más de café o té?", options: ["Café", "Té", "Ambos", "Ninguno"] },
+            { category: "Rompehielos", question: "¿Perros o gatos?", options: ["Perros", "Gatos", "Ambos", "Otros"] },
+            { category: "Rompehielos", question: "¿Qué superpoder elegirías?", options: ["Volar", "Invisibilidad", "Leer mentes", "Teletransportación"] },
+            { category: "Rompehielos", question: "¿Eres más de madrugar o trasnochar?", options: ["Madrugar", "Trasnochar", "Ambos", "Ninguno, duermo mucho"] },
+
+            // Categoría 2: Gustos y preferencias (5)
+            { category: "Gustos", question: "¿Cuál es tu hobby favorito?", options: ["Leer", "Deportes", "Arte/Música", "Viajar"] },
+            { category: "Gustos", question: "¿Qué tipo de películas prefieres?", options: ["Comedia", "Drama", "Acción", "Terror/Suspenso"] },
+            { category: "Gustos", question: "¿Cómo prefieres pasar un fin de semana?", options: ["Relajado en casa", "De fiesta", "Viajando", "Con amigos/familia"] },
+            { category: "Gustos", question: "¿Qué tipo de restaurante prefieres?", options: ["Elegante", "Casual", "Comida rápida", "Casero"] },
+            { category: "Gustos", question: "¿Prefieres la ciudad o el campo?", options: ["Ciudad", "Campo", "Pueblo pequeño", "Donde haya wifi"] },
+
+            // Categoría 3: Preguntas profundas/valores (5)
+            { category: "Valores", question: "¿Qué es lo más importante en una relación?", options: ["Confianza", "Respeto", "Comunicación", "Amor"] },
+            { category: "Valores", question: "¿Cómo defines el éxito?", options: ["Felicidad", "Dinero", "Familia", "Realización personal"] },
+            { category: "Valores", question: "¿Crees en el destino?", options: ["Sí", "No", "A veces", "Creamos nuestro destino"] },
+            { category: "Valores", question: "¿Qué te hace realmente feliz?", options: ["Pequeños momentos", "Logros", "Estar con seres queridos", "Paz interior"] },
+            { category: "Valores", question: "¿Cómo manejas el estrés?", options: ["Meditación", "Ejercicio", "Hablando con alguien", "Música/Arte"] },
+
+            // Categoría 4: Relaciones y futuro (5)
+            { category: "Relaciones", question: "¿Cuál es tu lenguaje del amor?", options: ["Palabras", "Tiempo de calidad", "Contacto físico", "Actos de servicio"] },
+            { category: "Relaciones", question: "¿Qué buscas en una relación?", options: ["Estabilidad", "Pasión", "Compañerismo", "Crecimiento mutuo"] },
+            { category: "Relaciones", question: "¿Cómo ves tu futuro en 5 años?", options: ["Con pareja estable", "Viajando", "Crecimiento profesional", "Familia formada"] },
+            { category: "Relaciones", question: "¿Quieres tener hijos?", options: ["Sí", "No", "Tal vez", "Ya los tengo"] },
+            { category: "Relaciones", question: "¿Qué es imperdonable en una relación?", options: ["Infidelidad", "Mentiras", "Falta de respeto", "Desinterés"] }
+        ];
+
+        const TOTAL_QUESTIONS = 20;
+
+        // Estado del juego
+        let currentQuestion = 0;
+        let currentPlayer = null;
+        let maleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+        let femaleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+        let selectedAnswer = null;
+
+        function selectPlayer(player) {
+            currentPlayer = player;
+            document.querySelectorAll('.player-btn').forEach(btn => btn.classList.remove('selected-player'));
+            document.querySelector(`.player-btn.${player}`).classList.add('selected-player');
+            
+            const statusText = player === 'male' ? 
+                '👨 Hombre seleccionado - ¡Responde honestamente!' : 
+                '👩 Mujer seleccionada - ¡Responde honestamente!';
+            document.getElementById('playerStatus').textContent = statusText;
+            
+            setTimeout(() => {
+                document.getElementById('playerSelection').classList.add('hidden');
+                document.getElementById('quizArea').classList.remove('hidden');
+                loadQuestion();
+            }, 600);
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= TOTAL_QUESTIONS) {
+                showResults();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('categoryBadge').textContent = question.category;
+            document.getElementById('questionNumber').textContent = `Pregunta ${currentQuestion + 1} de ${TOTAL_QUESTIONS}`;
+            
+            const progress = ((currentQuestion) / TOTAL_QUESTIONS) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            const answers = currentPlayer === 'male' ? maleAnswers : femaleAnswers;
+            selectedAnswer = answers[currentQuestion];
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                if (selectedAnswer === index) {
+                    btn.classList.add('selected');
+                }
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === TOTAL_QUESTIONS - 1 ? 'Finalizar' : 'Siguiente →';
+            
+            document.getElementById('quizArea').classList.add('fade-in');
+            setTimeout(() => document.getElementById('quizArea').classList.remove('fade-in'), 500);
+        }
+
+        function selectOption(index) {
+            selectedAnswer = index;
+            const answers = currentPlayer === 'male' ? maleAnswers : femaleAnswers;
+            answers[currentQuestion] = index;
+            
+            document.querySelectorAll('.option-btn').forEach((btn, i) => {
+                btn.classList.toggle('selected', i === index);
+            });
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer === null) {
+                alert('Por favor selecciona una opción antes de continuar.');
+                return;
+            }
+            
+            currentQuestion++;
+            selectedAnswer = null;
+            loadQuestion();
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizArea').classList.add('hidden');
+            document.getElementById('resultsArea').classList.remove('hidden');
+            
+            let matches = 0;
+            const matchDetails = [];
+            
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (maleAnswers[i] !== null && femaleAnswers[i] !== null && maleAnswers[i] === femaleAnswers[i]) {
+                    matches++;
+                    matchDetails.push({
+                        question: questions[i].question,
+                        category: questions[i].category,
+                        matched: true
+                    });
+                }
+            }
+            
+            const percent = Math.round((matches / TOTAL_QUESTIONS) * 100);
+            
+            document.getElementById('compatibilityScore').textContent = percent + '%';
+            document.getElementById('matchCount').textContent = matches;
+            document.getElementById('matchPercent').textContent = percent + '%';
+            
+            let title, message;
+            if (percent >= 80) {
+                title = '🔥 ¡Almas gemelas!';
+                message = '¡Increíble! Tienen una conexión excepcional. Definitivamente deberían conocerse más.';
+                launchConfetti();
+            } else if (percent >= 60) {
+                title = '💕 ¡Muy compatibles!';
+                message = 'Tienen mucho en común. Hay buena química y potencial para una gran relación.';
+            } else if (percent >= 40) {
+                title = '🤝 ¡Buena conexión!';
+                message = 'Comparten varias cosas, aunque también tienen diferencias que pueden enriquecer la relación.';
+            } else {
+                title = '🌈 ¡Los opuestos se atraen!';
+                message = 'Tienen diferencias, pero eso puede hacer la relación más interesante. ¡Exploren sus diferencias!';
+            }
+            
+            document.getElementById('compatibilityTitle').textContent = title;
+            document.getElementById('compatibilityMessage').textContent = message;
+            
+            const detailsHtml = matchDetails.map((detail, index) => `
+                <div class="match-item">
+                    <strong>${detail.category}:</strong> ${detail.question}
+                    <span class="match-yes"> ✓ Coincidieron</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('matchDetails').innerHTML = detailsHtml || '<p style="text-align: center; color: #666;">No hubo coincidencias exactas, ¡pero las diferencias también son interesantes!</p>';
+        }
+
+        function resetGame() {
+            currentQuestion = 0;
+            currentPlayer = null;
+            maleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+            femaleAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+            selectedAnswer = null;
+            
+            document.getElementById('resultsArea').classList.add('hidden');
+            document.getElementById('quizArea').classList.add('hidden');
+            document.getElementById('playerSelection').classList.remove('hidden');
+            
+            document.querySelectorAll('.player-btn').forEach(btn => btn.classList.remove('selected-player'));
+            document.getElementById('playerStatus').textContent = '';
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti');
+            canvas.style.display = 'block';
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 10 + 5,
+                    speed: Math.random() * 3 + 2,
+                    color: ['#ff6b9d', '#ffa07a', '#74b9ff', '#fd79a8', '#00b894', '#ffeaa7'][Math.floor(Math.random() * 6)]
+                });
+            }
+            
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y += p.speed;
+                    if (p.y > canvas.height) p.y = -10;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                });
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+            setTimeout(() => {
+                canvas.style.display = 'none';
+            }, 3000);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti');
+            if (canvas.style.display === 'block') {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
